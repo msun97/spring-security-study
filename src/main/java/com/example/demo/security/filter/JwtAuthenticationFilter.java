@@ -24,21 +24,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
 
-        // 1. Request Header에서 JWT 토큰 추출
         String token = resolveToken(request);
 
-        System.out.println("🔐 JWT 필터 실행: " + request.getRequestURI());
-        System.out.println("   토큰: " + (token != null ? "존재" : "없음"));
 
-        // 2. 토큰 유효성 검증
+        //  토큰 유효성 검증
         if (token != null && jwtTokenProvider.validateToken(token)) {
-            // 3. 토큰에서 인증 정보 가져오기
             Authentication authentication = jwtTokenProvider.getAuthentication(token);
 
-            // 4. SecurityContext에 인증 정보 저장
             SecurityContextHolder.getContext().setAuthentication(authentication);
 
-            System.out.println("   ✅ JWT 인증 성공: " + authentication.getName());
         }
 
         filterChain.doFilter(request, response);

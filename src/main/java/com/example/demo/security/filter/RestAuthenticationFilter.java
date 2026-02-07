@@ -32,15 +32,12 @@ public class RestAuthenticationFilter extends AbstractAuthenticationProcessingFi
         setAuthenticationSuccessHandler(new RestAuthenticationSuccessHandler(jwtTokenProvider));  // ⭐ 전달
         setAuthenticationFailureHandler(new RestAuthenticationFailureHandler());
 
-        System.out.println("🎯 RestAuthenticationFilter 생성됨!");
     }
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
         HttpServletRequest httpRequest = (HttpServletRequest) request;
-
-        System.out.println("🔥🔥🔥 doFilter 실행! URI: " + httpRequest.getRequestURI() + ", Method: " + httpRequest.getMethod());
 
         super.doFilter(request, response, chain);
     }
@@ -49,27 +46,18 @@ public class RestAuthenticationFilter extends AbstractAuthenticationProcessingFi
     public Authentication attemptAuthentication(HttpServletRequest request, HttpServletResponse response)
             throws AuthenticationException, IOException {
 
-        System.out.println("🚀🚀🚀 attemptAuthentication 실행!!!");
+        System.out.println("attemptAuthentication 실행!!!");
 
         ReqLoginDTO reqLoginDTO = objectMapper.readValue(request.getReader(), ReqLoginDTO.class);
-
-        System.out.println("📝 받은 데이터:");
-        System.out.println("   userId: " + reqLoginDTO.getUserId());
-        System.out.println("   password: " + reqLoginDTO.getPassword());  // 추가!
 
         if(!StringUtils.hasLength(reqLoginDTO.getUserId()) || !StringUtils.hasLength(reqLoginDTO.getPassword())) {
             throw new IllegalArgumentException("아이디와 비밀번호를 입력해주세요");
         }
 
-        // ⭐ 여기가 중요! 두 번째 파라미터에 password를 넣어야 합니다
         CustomAuthenticationToken token = new CustomAuthenticationToken(
                 reqLoginDTO.getUserId(),
-                reqLoginDTO.getPassword()  // 이게 credentials가 됩니다!
+                reqLoginDTO.getPassword()
         );
-
-        System.out.println("🎫 토큰 생성됨:");
-        System.out.println("   Principal: " + token.getPrincipal());
-        System.out.println("   Credentials: " + token.getCredentials());  // 추가!
 
         return getAuthenticationManager().authenticate(token);
     }
